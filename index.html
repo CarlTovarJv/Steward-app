@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12372a">
+<meta name="description" content="Steward: administra tus ingresos y diezmo de forma privada y offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Steward</title>
+<style>
+:root{--bg:#f4f7f4;--card:#fff;--ink:#17251d;--muted:#68776e;--green:#176b45;--green2:#e6f3eb;--line:#e3eae5;--red:#b33b3b;--shadow:0 8px 24px #163d2810}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:12px 15px;font-weight:650}.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px 30px}.top{padding:22px 4px 14px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:27px;font-weight:800;letter-spacing:-1px}.brand span{color:var(--green)}.offline{font-size:12px;color:var(--green);background:var(--green2);padding:7px 10px;border-radius:30px}.summary{background:linear-gradient(135deg,#12372a,#1d6847);color:white;border-radius:24px;padding:22px;box-shadow:var(--shadow)}.eyebrow{font-size:12px;opacity:.78;text-transform:uppercase;letter-spacing:1px}.total{font-size:36px;font-weight:800;margin:5px 0 18px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#ffffff18;border:1px solid #ffffff20;border-radius:15px;padding:12px}.stat small{display:block;opacity:.8;margin-bottom:4px}.stat strong{font-size:20px}.tabs{display:flex;gap:7px;margin:18px 0;overflow:auto}.tab{background:#e9efea;color:var(--muted);white-space:nowrap}.tab.active{background:var(--green);color:white}.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:17px;margin-bottom:13px;box-shadow:var(--shadow)}h2{font-size:19px;margin:0 0 13px}label{font-size:13px;font-weight:650;color:var(--muted);display:block;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);outline-color:var(--green)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{background:var(--green);color:white;width:100%;margin-top:14px}.secondary{background:var(--green2);color:var(--green)}.danger{background:#fff0f0;color:var(--red)}.muted{color:var(--muted);font-size:13px}.list{display:flex;flex-direction:column;gap:9px}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px}.item strong{display:block}.amount{font-weight:750;text-align:right}.amount small{display:block;color:var(--muted);font-weight:500;font-size:12px}.empty{text-align:center;color:var(--muted);padding:22px 10px}.pill{font-size:11px;background:var(--green2);color:var(--green);padding:4px 8px;border-radius:20px}.person-line{display:flex;justify-content:space-between;gap:8px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.foot{text-align:center;color:var(--muted);font-size:12px;padding:16px 0}.notice{background:#fff8df;color:#765b13;padding:12px;border-radius:12px;font-size:13px;line-height:1.45;margin-bottom:13px}
+@media(min-width:600px){.app{padding-left:24px;padding-right:24px}.total{font-size:42px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand">Stew<span>ard</span></div><div class="offline">● Datos en este teléfono</div></header>
+<section class="summary">
+ <div class="eyebrow" id="summaryMonth">Resumen del mes</div>
+ <div class="total" id="incomeTotal">$0.00</div>
+ <div class="stats">
+  <div class="stat"><small>Diezmo apartado · 10%</small><strong id="titheTotal">$0.00</strong></div>
+  <div class="stat"><small>Disponible · 90%</small><strong id="availableTotal">$0.00</strong></div>
+ </div>
+</section>
+<nav class="tabs">
+ <button class="tab active" data-tab="home">Resumen</button><button class="tab" data-tab="add">＋ Ingreso</button><button class="tab" data-tab="people">Personas</button><button class="tab" data-tab="history">Historial</button><button class="tab" data-tab="backup">Respaldo</button>
+</nav>
+<section class="panel active" id="home">
+ <div class="card"><h2>Este mes</h2><div class="row"><div><div class="muted">Ingresos registrados</div><strong id="monthCount">0</strong></div><div><div class="muted">Personas que aportaron</div><strong id="monthPeople">0</strong></div></div></div>
+ <div class="card"><h2>Últimos ingresos</h2><div class="list" id="recentList"></div></div>
+</section>
+<section class="panel" id="add">
+ <div class="card"><h2>Registrar ingreso</h2>
+ <form id="incomeForm">
+  <label for="amount">Cantidad recibida (USD)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="Ej. 10.00" required>
+  <label for="person">¿Quién te dio el dinero?</label><select id="person"><option value="">Sin especificar</option></select>
+  <label for="date">Fecha</label><input id="date" type="date" required>
+  <label for="note">Nota (opcional)</label><input id="note" maxlength="100" placeholder="Ej. Ayuda para transporte">
+  <div class="notice" id="preview">Diezmo automático: $0.00 · Disponible: $0.00</div>
+  <button class="primary" type="submit">Guardar ingreso</button>
+ </form></div>
+</section>
+<section class="panel" id="people">
+ <div class="card"><h2>Agregar persona</h2><form id="personForm"><label for="personName">Nombre</label><input id="personName" maxlength="50" placeholder="Ej. Tía Ali" required><button class="primary">Agregar persona</button></form></div>
+ <div class="card"><h2>Personas</h2><div id="peopleList" class="list"></div></div>
+</section>
+<section class="panel" id="history">
+ <div class="card"><h2>Historial mensual</h2><label for="monthFilter">Selecciona un mes</label><input id="monthFilter" type="month"><div class="row" style="margin-top:14px"><div><div class="muted">Ingresos</div><strong id="histIncome">$0.00</strong></div><div><div class="muted">Diezmo</div><strong id="histTithe">$0.00</strong></div></div></div>
+ <div class="card"><h2>Movimientos</h2><div id="historyList" class="list"></div></div>
+ <div class="card"><h2>Totales por persona</h2><div id="byPerson" class="list"></div></div>
+</section>
+<section class="panel" id="backup">
+ <div class="card"><h2>Respaldo de tus datos</h2><p class="muted">Tus registros se guardan en este teléfono. Exporta una copia periódicamente para no perderlos si cambias de dispositivo o borras los datos del navegador.</p><div class="actions"><button class="primary" id="exportBtn">Exportar respaldo</button><button class="secondary" id="importBtn">Importar respaldo</button></div><input id="importFile" type="file" accept="application/json,.json" hidden><p class="muted" id="backupStatus"></p></div>
+ <div class="card"><h2>Privacidad</h2><p class="muted">Steward no crea una cuenta ni envía tus datos a un servidor. Los datos permanecen en el almacenamiento local del navegador.</p><button class="danger" id="clearBtn">Borrar todos los datos</button></div>
+</section>
+<div class="foot">Steward · Administración personal · USD</div>
+</div>
+<script>
+const KEY='steward-v1';
+let db={people:[],entries:[]};
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n)||0);
+const today=()=>new Date().toISOString().slice(0,10);
+const monthNow=()=>today().slice(0,7);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.people)&&Array.isArray(x.entries))db=x}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function tithe(e){return Math.round(Number(e.amount)*10)/100}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function personName(id){return db.people.find(p=>p.id===id)?.name||'Sin especificar'}
+function monthEntries(m){return db.entries.filter(e=>e.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created)}
+function entryHTML(e){return `<div class="item"><div><strong>${esc(personName(e.personId))}</strong><span class="muted">${esc(e.date)}${e.note?' · '+esc(e.note):''}</span></div><div class="amount">${money(e.amount)}<small>Diezmo ${money(tithe(e))}</small><button class="danger" style="padding:5px 8px;margin-top:5px;font-size:11px" onclick="removeEntry('${e.id}')">Eliminar</button></div></div>`}
+function render(){
+ const m=monthNow(), arr=monthEntries(m), sum=arr.reduce((s,e)=>s+Number(e.amount),0), tit=arr.reduce((s,e)=>s+tithe(e),0);
+ $('summaryMonth').textContent=new Date(m+'-02T12:00:00').toLocaleDateString('es-SV',{month:'long',year:'numeric'});
+ $('incomeTotal').textContent=money(sum);$('titheTotal').textContent=money(tit);$('availableTotal').textContent=money(sum-tit);
+ $('monthCount').textContent=arr.length;$('monthPeople').textContent=new Set(arr.map(e=>e.personId).filter(Boolean)).size;
+ $('recentList').innerHTML=arr.slice(0,5).map(entryHTML).join('')||'<div class="empty">Todavía no hay ingresos este mes.</div>';
+ $('person').innerHTML='<option value="">Sin especificar</option>'+db.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ $('peopleList').innerHTML=db.people.map(p=>{let es=db.entries.filter(e=>e.personId===p.id),total=es.reduce((s,e)=>s+Number(e.amount),0);return `<div class="item"><div><strong>${esc(p.name)}</strong><span class="muted">${es.length} ingreso(s)</span></div><div class="amount">${money(total)}<small>Diezmo ${money(es.reduce((s,e)=>s+tithe(e),0))}</small><button class="danger" style="padding:5px 8px;margin-top:5px;font-size:11px" onclick="removePerson('${p.id}')">Eliminar</button></div></div>`}).join('')||'<div class="empty">Agrega las personas que suelen darte dinero.</div>';
+ const hm=$('monthFilter').value||m, he=monthEntries(hm), hs=he.reduce((s,e)=>s+Number(e.amount),0);
+ $('histIncome').textContent=money(hs);$('histTithe').textContent=money(he.reduce((s,e)=>s+tithe(e),0));
+ $('historyList').innerHTML=he.map(entryHTML).join('')||'<div class="empty">No hay movimientos en este mes.</div>';
+ const groups={};he.forEach(e=>{let n=personName(e.personId);groups[n]=(groups[n]||0)+Number(e.amount)});
+ $('byPerson').innerHTML=Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="person-line item"><strong>${esc(n)}</strong><div class="amount">${money(v)}<small>Diezmo ${money(v*.1)}</small></div></div>`).join('')||'<div class="empty">Sin datos para este mes.</div>';
+}
+function removeEntry(id){if(confirm('¿Eliminar este ingreso?')){db.entries=db.entries.filter(e=>e.id!==id);save()}}
+function removePerson(id){if(db.entries.some(e=>e.personId===id)){alert('Esta persona tiene ingresos registrados. Elimina o reasigna esos ingresos antes de eliminarla.');return}if(confirm('¿Eliminar esta persona?')){db.people=db.people.filter(p=>p.id!==id);save()}}
+window.removeEntry=removeEntry;window.removePerson=removePerson;
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));render()}));
+$('date').value=today();$('monthFilter').value=monthNow();
+$('amount').addEventListener('input',()=>{let a=Number($('amount').value)||0;$('preview').textContent=`Diezmo automático: ${money(a*.1)} · Disponible: ${money(a-a*.1)}`});
+$('incomeForm').addEventListener('submit',e=>{e.preventDefault();let amount=Math.round(Number($('amount').value)*100)/100;if(!Number.isFinite(amount)||amount<=0)return;db.entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),amount,personId:$('person').value||null,date:$('date').value,note:$('note').value.trim(),created:Date.now()});save();e.target.reset();$('date').value=today();$('preview').textContent='Diezmo automático: $0.00 · Disponible: $0.00';document.querySelector('[data-tab="home"]').click();});
+$('personForm').addEventListener('submit',e=>{e.preventDefault();let name=$('personName').value.trim();if(!name)return;if(db.people.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('Esa persona ya existe.');return}db.people.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name});save();e.target.reset()});
+$('monthFilter').addEventListener('change',render);
+$('exportBtn').addEventListener('click',()=>{let blob=new Blob([JSON.stringify({app:'Steward',version:1,exportedAt:new Date().toISOString(),...db},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='steward-respaldo-'+today()+'.json';a.click();URL.revokeObjectURL(url);$('backupStatus').textContent='Respaldo exportado. Guárdalo en un lugar seguro.'});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.people)||!Array.isArray(x.entries))throw Error();if(!confirm('Importar reemplazará los datos actuales. ¿Continuar?'))return;db={people:x.people,entries:x.entries};save();$('backupStatus').textContent='Respaldo importado correctamente.'}catch(err){alert('El archivo no parece ser un respaldo válido de Steward.')}e.target.value=''});
+$('clearBtn').addEventListener('click',()=>{if(confirm('Esto eliminará permanentemente todos los registros guardados en este navegador. ¿Ya exportaste un respaldo?')){db={people:[],entries:[]};save()}});
+load();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
